@@ -1,0 +1,28 @@
+# UNTESTED. Put JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, CLIENT_URL etc. in ./.env (see .env.example).
+services:
+  mongo:
+    image: mongo:7
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "--eval",
+          "try{rs.status().ok}catch(e){rs.initiate().ok}",
+        ]
+      interval: 5s
+      retries: 20
+  app:
+    build: .
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/ums?replicaSet=rs0
+      PORT: "5000"
+    ports: ["5000:5000"]
+    depends_on:
+      mongo: { condition: service_healthy }
+    volumes: [uploads:/app/backend/uploads]
+volumes: { mongo-data: {}, uploads: {} }

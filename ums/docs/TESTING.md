@@ -1,0 +1,12 @@
+# Testing
+
+| Suite                   | Command                     | What it covers                                                                                                                                                                                                                                                         |
+| ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend unit            | `cd backend && npm test`    | grading/GPA, fee & late-fee maths, attendance %, merit score, policy merge, RBAC map (pure logic)                                                                                                                                                                      |
+| Backend API integration | same                        | auth (login, lockout, refresh rotation + reuse detection, logout), RBAC denial per role, row-level scoping, CRUD, admission→enrolment, enrolment rules (prereq, clash, capacity, credits, fee block), fees/payments, library, hostel, leave, uploads, reports, OpenAPI |
+| Frontend                | `cd frontend && npm test`   | utilities and UI components (13 tests)                                                                                                                                                                                                                                 |
+| Browser smoke           | `node scripts/smoke-e2e.js` | logs in as all 13 roles and opens every navigation page; fails on console errors or HTTP ≥ 400                                                                                                                                                                         |
+
+Status at packaging: **47/47 backend, 13/13 frontend, 13/13 roles clean in the smoke test**, `tsc` and `vite build` clean.
+
+**Important:** the integration tests were run against **FerretDB 1.24 (SQLite)**, not a real MongoDB server (none could be installed in the build sandbox). Run `npm test` against your own MongoDB (`MONGODB_URI` pointing at a throw-away database; tests use `<db>_test`) before relying on it. Playwright for the smoke script: `npm i -D playwright && npx playwright install chromium`; set `BASE_URL` if not on :5173.
